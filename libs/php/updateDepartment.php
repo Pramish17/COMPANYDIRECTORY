@@ -28,6 +28,43 @@ try {
 	exit;
 }
 
+// Reject duplicate department names (case-insensitive), ignoring the row being edited.
+
+try {
+
+	$check = $conn->prepare('SELECT `id` FROM `department` WHERE LOWER(TRIM(`name`)) = LOWER(TRIM(?)) AND `id` != ?');
+
+} catch (mysqli_sql_exception $e) {
+
+	$output['status']['code'] = "400";
+	$output['status']['name'] = "SQL statement failed.";
+	$output['status']['description'] = $e->getMessage();
+	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
+	$output['data'] = [];
+
+	echo json_encode($output);
+
+	exit;
+
+}
+
+$check->bind_param("si", $_REQUEST['name'], $_REQUEST['id']);
+$check->execute();
+
+if ($check->get_result()->num_rows > 0) {
+
+	$output['status']['code'] = "409";
+	$output['status']['name'] = "Duplicate record.";
+	$output['status']['description'] = "A department with that name already exists.";
+	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
+	$output['data'] = [];
+
+	echo json_encode($output);
+
+	exit;
+
+}
+
 try {
 
 	$query = $conn->prepare('UPDATE `department` SET `name` = ?, `locationID` = ? WHERE `id` = ?');

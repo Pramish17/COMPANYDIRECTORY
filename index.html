@@ -5,8 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Company Directory</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link href="libs/css/bootstrap.min.css" rel="stylesheet">
+  <link href="libs/css/fontawesome.min.css" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
 </head>
 
@@ -288,6 +289,8 @@
             <label for="editDepartmentLocation">Location</label>
           </div>
 
+          <p class="text-danger text-center small mb-0 mt-3" id="editDepartmentMsg"></p>
+
         </form>
 
       </div>
@@ -329,6 +332,8 @@
             </select>
             <label for="addDepartmentLocation">Location</label>
           </div>
+
+          <p class="text-danger text-center small mb-0 mt-3" id="addDepartmentMsg"></p>
 
         </form>
 
@@ -400,6 +405,8 @@
             <label for="editLocationName">Name</label>
           </div>
 
+          <p class="text-danger text-center small mb-0 mt-3" id="editLocationMsg"></p>
+
         </form>
 
       </div>
@@ -435,6 +442,8 @@
             <input type="text" class="form-control" id="addLocationName" placeholder="Name" required>
             <label for="addLocationName">Name</label>
           </div>
+
+          <p class="text-danger text-center small mb-0 mt-3" id="addLocationMsg"></p>
 
         </form>
 
@@ -515,19 +524,14 @@
 
       </div>
 
-      <div class="modal-footer">
-        <button type="submit" form="filterPersonnelForm" class="btn btn-outline-primary btn-sm myBtn">APPLY</button>
-        <button type="button" class="btn btn-outline-primary btn-sm myBtn" id="filterClearBtn">CLEAR</button>
-      </div>
-
     </div>
 
   </div>
 
 </div>
 
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="libs/js/jquery-3.7.1.min.js"></script>
+<script src="libs/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
 
 </body>

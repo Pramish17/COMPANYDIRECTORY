@@ -29,30 +29,46 @@ function loadPersonnel() {
 
         $.each(result.data, function () {
 
-          $("#personnelTableBody").append(
-            "<tr>" +
-              "<td class='align-middle text-nowrap'>" +
-                this.lastName + ", " + this.firstName +
-              "</td>" +
-              "<td class='align-middle text-nowrap d-none d-md-table-cell'>" +
-                (this.department == null ? "" : this.department) +
-              "</td>" +
-              "<td class='align-middle text-nowrap d-none d-md-table-cell'>" +
-                (this.location == null ? "" : this.location) +
-              "</td>" +
-              "<td class='align-middle text-nowrap d-none d-md-table-cell'>" +
-                this.email +
-              "</td>" +
-              "<td class='text-end text-nowrap'>" +
-                "<button type='button' class='btn btn-primary btn-sm' data-bs-toggle='modal' data-bs-target='#editPersonnelModal' data-id='" + this.id + "'>" +
-                  "<i class='fa-solid fa-pencil fa-fw'></i>" +
-                "</button> " +
-                "<button type='button' class='btn btn-primary btn-sm' data-bs-toggle='modal' data-bs-target='#deletePersonnelModal' data-id='" + this.id + "'>" +
-                  "<i class='fa-solid fa-trash fa-fw'></i>" +
-                "</button>" +
-              "</td>" +
-            "</tr>"
-          );
+          // Build the row from jQuery objects so all values are safely
+          // escaped (never injected as raw HTML).
+
+          var editBtn = $("<button>", {
+            type: "button",
+            "class": "btn btn-primary btn-sm",
+            "data-bs-toggle": "modal",
+            "data-bs-target": "#editPersonnelModal",
+            "data-id": this.id
+          }).append($("<i>", { "class": "fa-solid fa-pencil fa-fw" }));
+
+          var deleteBtn = $("<button>", {
+            type: "button",
+            "class": "btn btn-primary btn-sm",
+            "data-bs-toggle": "modal",
+            "data-bs-target": "#deletePersonnelModal",
+            "data-id": this.id
+          }).append($("<i>", { "class": "fa-solid fa-trash fa-fw" }));
+
+          var row = $("<tr>")
+            .append($("<td>", {
+              "class": "align-middle text-nowrap",
+              text: this.lastName + ", " + this.firstName
+            }))
+            .append($("<td>", {
+              "class": "align-middle text-nowrap d-none d-md-table-cell",
+              text: this.department == null ? "" : this.department
+            }))
+            .append($("<td>", {
+              "class": "align-middle text-nowrap d-none d-md-table-cell",
+              text: this.location == null ? "" : this.location
+            }))
+            .append($("<td>", {
+              "class": "align-middle text-nowrap d-none d-md-table-cell",
+              text: this.email
+            }))
+            .append($("<td>", { "class": "text-end text-nowrap" })
+              .append(editBtn, " ", deleteBtn));
+
+          $("#personnelTableBody").append(row);
 
         });
 
@@ -80,24 +96,33 @@ function loadDepartments() {
 
         $.each(result.data, function () {
 
-          $("#departmentTableBody").append(
-            "<tr>" +
-              "<td class='align-middle text-nowrap'>" +
-                this.name +
-              "</td>" +
-              "<td class='align-middle text-nowrap d-none d-md-table-cell'>" +
-                (this.location == null ? "" : this.location) +
-              "</td>" +
-              "<td class='align-middle text-end text-nowrap'>" +
-                "<button type='button' class='btn btn-primary btn-sm' data-bs-toggle='modal' data-bs-target='#editDepartmentModal' data-id='" + this.id + "'>" +
-                  "<i class='fa-solid fa-pencil fa-fw'></i>" +
-                "</button> " +
-                "<button type='button' class='btn btn-primary btn-sm deleteDepartmentBtn' data-id='" + this.id + "'>" +
-                  "<i class='fa-solid fa-trash fa-fw'></i>" +
-                "</button>" +
-              "</td>" +
-            "</tr>"
-          );
+          var editBtn = $("<button>", {
+            type: "button",
+            "class": "btn btn-primary btn-sm",
+            "data-bs-toggle": "modal",
+            "data-bs-target": "#editDepartmentModal",
+            "data-id": this.id
+          }).append($("<i>", { "class": "fa-solid fa-pencil fa-fw" }));
+
+          var deleteBtn = $("<button>", {
+            type: "button",
+            "class": "btn btn-primary btn-sm deleteDepartmentBtn",
+            "data-id": this.id
+          }).append($("<i>", { "class": "fa-solid fa-trash fa-fw" }));
+
+          var row = $("<tr>")
+            .append($("<td>", {
+              "class": "align-middle text-nowrap",
+              text: this.name
+            }))
+            .append($("<td>", {
+              "class": "align-middle text-nowrap d-none d-md-table-cell",
+              text: this.location == null ? "" : this.location
+            }))
+            .append($("<td>", { "class": "align-middle text-end text-nowrap" })
+              .append(editBtn, " ", deleteBtn));
+
+          $("#departmentTableBody").append(row);
 
         });
 
@@ -125,21 +150,29 @@ function loadLocations() {
 
         $.each(result.data, function () {
 
-          $("#locationTableBody").append(
-            "<tr>" +
-              "<td class='align-middle text-nowrap'>" +
-                this.name +
-              "</td>" +
-              "<td class='align-middle text-end text-nowrap'>" +
-                "<button type='button' class='btn btn-primary btn-sm' data-bs-toggle='modal' data-bs-target='#editLocationModal' data-id='" + this.id + "'>" +
-                  "<i class='fa-solid fa-pencil fa-fw'></i>" +
-                "</button> " +
-                "<button type='button' class='btn btn-primary btn-sm deleteLocationBtn' data-id='" + this.id + "'>" +
-                  "<i class='fa-solid fa-trash fa-fw'></i>" +
-                "</button>" +
-              "</td>" +
-            "</tr>"
-          );
+          var editBtn = $("<button>", {
+            type: "button",
+            "class": "btn btn-primary btn-sm",
+            "data-bs-toggle": "modal",
+            "data-bs-target": "#editLocationModal",
+            "data-id": this.id
+          }).append($("<i>", { "class": "fa-solid fa-pencil fa-fw" }));
+
+          var deleteBtn = $("<button>", {
+            type: "button",
+            "class": "btn btn-primary btn-sm deleteLocationBtn",
+            "data-id": this.id
+          }).append($("<i>", { "class": "fa-solid fa-trash fa-fw" }));
+
+          var row = $("<tr>")
+            .append($("<td>", {
+              "class": "align-middle text-nowrap",
+              text: this.name
+            }))
+            .append($("<td>", { "class": "align-middle text-end text-nowrap" })
+              .append(editBtn, " ", deleteBtn));
+
+          $("#locationTableBody").append(row);
 
         });
 
@@ -224,9 +257,17 @@ $("#addBtn").click(function () {
 
 });
 
+// Search and filter apply to personnel only, so they are enabled on the
+// personnel tab and disabled on the department and location tabs.
+function togglePersonnelTools(enabled) {
+  $("#searchInp").prop("disabled", !enabled);
+  $("#filterBtn").prop("disabled", !enabled);
+}
+
 $("#personnelBtn").click(function () {
 
   // Call function to refresh personnel table
+  togglePersonnelTools(true);
   loadPersonnel();
 
 });
@@ -234,6 +275,7 @@ $("#personnelBtn").click(function () {
 $("#departmentsBtn").click(function () {
 
   // Call function to refresh department table
+  togglePersonnelTools(false);
   loadDepartments();
 
 });
@@ -241,6 +283,7 @@ $("#departmentsBtn").click(function () {
 $("#locationsBtn").click(function () {
 
   // Call function to refresh location table
+  togglePersonnelTools(false);
   loadLocations();
 
 });
@@ -405,9 +448,36 @@ $("#deletePersonnelModal").on("show.bs.modal", function (e) {
 
   var id = $(e.relatedTarget).attr("data-id");
   $("#deletePersonnelEmployeeID").val(id);
+  $("#deletePersonnelMsg").html("");
 
-  // Personnel is a leaf table, so no integrity check is required
-  $("#deletePersonnelMsg").html("Are you sure you want to delete this employee?");
+  // Personnel is a leaf table, so no integrity check is required, but we
+  // still retrieve the name via AJAX so the confirmation identifies the entry.
+  $.ajax({
+    url: path + "getPersonnelByID.php",
+    type: "POST",
+    dataType: "json",
+    data: {
+      id: id
+    },
+    success: function (result) {
+      if (result.status.code == 200) {
+
+        var person = result.data.personnel[0];
+
+        // .text() safely escapes the name so it cannot inject markup
+        $("#deletePersonnelMsg").text(
+          "Are you sure you want to delete " +
+          person.firstName + " " + person.lastName + "?"
+        );
+
+      } else {
+        $("#deletePersonnelMsg").html("Error retrieving data");
+      }
+    },
+    error: function (jqXHR, textStatus, errorThrown) {
+      $("#deletePersonnelMsg").html("Error retrieving data");
+    }
+  });
 
 });
 
@@ -441,6 +511,8 @@ $("#deletePersonnelForm").on("submit", function (e) {
 // =================================================================
 
 $("#editDepartmentModal").on("show.bs.modal", function (e) {
+
+  $("#editDepartmentMsg").html("");
 
   $.ajax({
     url: path + "getDepartmentByID.php",
@@ -496,7 +568,9 @@ $("#editDepartmentForm").on("submit", function (e) {
         $("#editDepartmentModal").modal("hide");
         loadDepartments();
       } else {
-        $("#editDepartmentModal .modal-title").html("Error saving data");
+        $("#editDepartmentMsg").html(
+          result.status.code == "409" ? result.status.description : "Error saving data"
+        );
       }
     },
     error: function (jqXHR, textStatus, errorThrown) {
@@ -508,6 +582,7 @@ $("#editDepartmentForm").on("submit", function (e) {
 $("#addDepartmentModal").on("show.bs.modal", function (e) {
 
   $("#addDepartmentForm")[0].reset();
+  $("#addDepartmentMsg").html("");
 
   $.ajax({
     url: path + "getAllLocations.php",
@@ -554,7 +629,9 @@ $("#addDepartmentForm").on("submit", function (e) {
         $("#addDepartmentModal").modal("hide");
         loadDepartments();
       } else {
-        $("#addDepartmentModal .modal-title").html("Error saving data");
+        $("#addDepartmentMsg").html(
+          result.status.code == "409" ? result.status.description : "Error saving data"
+        );
       }
     },
     error: function (jqXHR, textStatus, errorThrown) {
@@ -635,6 +712,8 @@ $("#deleteDepartmentForm").on("submit", function (e) {
 
 $("#editLocationModal").on("show.bs.modal", function (e) {
 
+  $("#editLocationMsg").html("");
+
   $.ajax({
     url: path + "getLocationByID.php",
     type: "POST",
@@ -675,7 +754,9 @@ $("#editLocationForm").on("submit", function (e) {
         $("#editLocationModal").modal("hide");
         loadLocations();
       } else {
-        $("#editLocationModal .modal-title").html("Error saving data");
+        $("#editLocationMsg").html(
+          result.status.code == "409" ? result.status.description : "Error saving data"
+        );
       }
     },
     error: function (jqXHR, textStatus, errorThrown) {
@@ -687,6 +768,7 @@ $("#editLocationForm").on("submit", function (e) {
 $("#addLocationModal").on("show.bs.modal", function (e) {
 
   $("#addLocationForm")[0].reset();
+  $("#addLocationMsg").html("");
 
 });
 
@@ -706,7 +788,9 @@ $("#addLocationForm").on("submit", function (e) {
         $("#addLocationModal").modal("hide");
         loadLocations();
       } else {
-        $("#addLocationModal .modal-title").html("Error saving data");
+        $("#addLocationMsg").html(
+          result.status.code == "409" ? result.status.description : "Error saving data"
+        );
       }
     },
     error: function (jqXHR, textStatus, errorThrown) {
@@ -808,6 +892,9 @@ $("#filterPersonnelModal").on("show.bs.modal", function (e) {
         });
 
         $("#filterDepartment").val(personnelFilter.departmentID);
+
+        // Either/or: a chosen location disables the department select
+        $("#filterDepartment").prop("disabled", personnelFilter.locationID !== "");
       }
     }
   });
@@ -833,26 +920,36 @@ $("#filterPersonnelModal").on("show.bs.modal", function (e) {
         });
 
         $("#filterLocation").val(personnelFilter.locationID);
+
+        // Either/or: a chosen department disables the location select
+        $("#filterLocation").prop("disabled", personnelFilter.departmentID !== "");
       }
     }
   });
 });
 
-$("#filterPersonnelForm").on("submit", function (e) {
+// The filter applies dynamically as the user changes a select (no APPLY button).
+// Choosing a department clears/disables location and vice versa, so the user
+// always filters on EITHER department OR location.
 
-  e.preventDefault();
+$("#filterDepartment").on("change", function () {
 
-  personnelFilter.departmentID = $("#filterDepartment").val();
-  personnelFilter.locationID = $("#filterLocation").val();
+  var departmentID = $(this).val();
 
-  $("#filterPersonnelModal").modal("hide");
+  personnelFilter = { departmentID: departmentID, locationID: "" };
+
+  $("#filterLocation").val("").prop("disabled", departmentID !== "");
+
   loadPersonnel();
 });
 
-$("#filterClearBtn").click(function () {
+$("#filterLocation").on("change", function () {
 
-  personnelFilter = { departmentID: "", locationID: "" };
+  var locationID = $(this).val();
 
-  $("#filterPersonnelModal").modal("hide");
+  personnelFilter = { departmentID: "", locationID: locationID };
+
+  $("#filterDepartment").val("").prop("disabled", locationID !== "");
+
   loadPersonnel();
 });

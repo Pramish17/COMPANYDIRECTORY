@@ -28,6 +28,43 @@ try {
 	exit;
 }
 
+// Reject duplicate location names (case-insensitive) before inserting.
+
+try {
+
+	$check = $conn->prepare('SELECT `id` FROM `location` WHERE LOWER(TRIM(`name`)) = LOWER(TRIM(?))');
+
+} catch (mysqli_sql_exception $e) {
+
+	$output['status']['code'] = "400";
+	$output['status']['name'] = "SQL statement failed.";
+	$output['status']['description'] = $e->getMessage();
+	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
+	$output['data'] = [];
+
+	echo json_encode($output);
+
+	exit;
+
+}
+
+$check->bind_param("s", $_REQUEST['name']);
+$check->execute();
+
+if ($check->get_result()->num_rows > 0) {
+
+	$output['status']['code'] = "409";
+	$output['status']['name'] = "Duplicate record.";
+	$output['status']['description'] = "A location with that name already exists.";
+	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
+	$output['data'] = [];
+
+	echo json_encode($output);
+
+	exit;
+
+}
+
 try {
 
 	$query = $conn->prepare('INSERT INTO `location` (`name`) VALUES (?)');
