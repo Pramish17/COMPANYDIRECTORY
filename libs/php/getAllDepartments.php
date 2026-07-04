@@ -28,14 +28,29 @@ try {
 	exit;
 }
 
+// Optional shared search term filters on the department name or its location.
+
+$sql =
+	'SELECT `d`.`id`, `d`.`name`, `d`.`locationID`, `l`.`name` AS `location`
+	 FROM `department` `d`
+	 LEFT JOIN `location` `l` ON (`l`.`id` = `d`.`locationID`)';
+
+$params = [];
+$types  = '';
+
+if (!empty(trim($_REQUEST['search'] ?? ''))) {
+	$sql     .= ' WHERE (`d`.`name` LIKE ? OR `l`.`name` LIKE ?)';
+	$term     = '%' . trim($_REQUEST['search']) . '%';
+	$params[] = $term;
+	$params[] = $term;
+	$types   .= 'ss';
+}
+
+$sql .= ' ORDER BY `d`.`name`';
+
 try {
 
-	$query = $conn->prepare(
-		'SELECT `d`.`id`, `d`.`name`, `d`.`locationID`, `l`.`name` AS `location`
-		 FROM `department` `d`
-		 LEFT JOIN `location` `l` ON (`l`.`id` = `d`.`locationID`)
-		 ORDER BY `d`.`name`'
-	);
+	$query = $conn->prepare($sql);
 
 } catch (mysqli_sql_exception $e) {
 
@@ -49,6 +64,10 @@ try {
 
 	exit;
 
+}
+
+if (!empty($params)) {
+	$query->bind_param($types, ...$params);
 }
 
 $query->execute();

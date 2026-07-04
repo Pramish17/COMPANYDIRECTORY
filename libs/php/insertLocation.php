@@ -28,6 +28,24 @@ try {
 	exit;
 }
 
+// Validate input format server-side (mirrors the pattern attribute in the form).
+
+$name = trim($_REQUEST['name'] ?? '');
+
+if (!preg_match("~^[A-Za-z][A-Za-z '.-]{0,49}$~", $name)) {
+
+	$output['status']['code'] = "422";
+	$output['status']['name'] = "Invalid input.";
+	$output['status']['description'] = "Please check the name.";
+	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
+	$output['data'] = [];
+
+	echo json_encode($output);
+
+	exit;
+
+}
+
 // Reject duplicate location names (case-insensitive) before inserting.
 
 try {
@@ -48,7 +66,7 @@ try {
 
 }
 
-$check->bind_param("s", $_REQUEST['name']);
+$check->bind_param("s", $name);
 $check->execute();
 
 if ($check->get_result()->num_rows > 0) {
@@ -82,7 +100,7 @@ try {
 	exit;
 }
 
-$query->bind_param("s", $_REQUEST['name']);
+$query->bind_param("s", $name);
 $query->execute();
 
 $output['status']['code'] = "200";

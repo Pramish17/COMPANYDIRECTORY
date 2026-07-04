@@ -28,9 +28,24 @@ try {
 	exit;
 }
 
+// Optional shared search term filters on the location name.
+
+$sql = 'SELECT `id`, `name` FROM `location`';
+
+$params = [];
+$types  = '';
+
+if (!empty(trim($_REQUEST['search'] ?? ''))) {
+	$sql     .= ' WHERE `name` LIKE ?';
+	$params[] = '%' . trim($_REQUEST['search']) . '%';
+	$types   .= 's';
+}
+
+$sql .= ' ORDER BY `name`';
+
 try {
 
-	$query = $conn->prepare('SELECT `id`, `name` FROM `location` ORDER BY `name`');
+	$query = $conn->prepare($sql);
 
 } catch (mysqli_sql_exception $e) {
 
@@ -44,6 +59,10 @@ try {
 
 	exit;
 
+}
+
+if (!empty($params)) {
+	$query->bind_param($types, ...$params);
 }
 
 $query->execute();

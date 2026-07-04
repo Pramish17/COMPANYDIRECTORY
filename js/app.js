@@ -10,6 +10,18 @@ var personnelFilter = { departmentID: "", locationID: "" };
 // TABLE LOADERS
 // =================================================================
 
+// Builds a single centred row shown when a query (or filter/search) returns
+// no rows, so the user gets clear feedback instead of an empty table.
+function noRecordsRow(colspan, message) {
+  return $("<tr>").append(
+    $("<td>", {
+      colspan: colspan,
+      "class": "text-center text-muted py-3",
+      text: message
+    })
+  );
+}
+
 function loadPersonnel() {
 
   $.ajax({
@@ -26,6 +38,14 @@ function loadPersonnel() {
       if (result.status.code == 200) {
 
         $("#personnelTableBody").html("");
+
+        if (result.data.length === 0) {
+          var term = $("#searchInp").val().trim();
+          var msg = term
+            ? 'No personnel found matching "' + term + '"'
+            : "No personnel records found.";
+          $("#personnelTableBody").append(noRecordsRow(5, msg));
+        }
 
         $.each(result.data, function () {
 
@@ -88,11 +108,23 @@ function loadDepartments() {
     url: path + "getAllDepartments.php",
     type: "POST",
     dataType: "json",
+    data: {
+      // Shared search box persists across tabs; pass its value to the query.
+      search: $("#searchInp").val()
+    },
     success: function (result) {
 
       if (result.status.code == 200) {
 
         $("#departmentTableBody").html("");
+
+        if (result.data.length === 0) {
+          var term = $("#searchInp").val().trim();
+          var msg = term
+            ? 'No departments found matching "' + term + '"'
+            : "No department records found.";
+          $("#departmentTableBody").append(noRecordsRow(3, msg));
+        }
 
         $.each(result.data, function () {
 
@@ -142,11 +174,23 @@ function loadLocations() {
     url: path + "getAllLocations.php",
     type: "POST",
     dataType: "json",
+    data: {
+      // Shared search box persists across tabs; pass its value to the query.
+      search: $("#searchInp").val()
+    },
     success: function (result) {
 
       if (result.status.code == 200) {
 
         $("#locationTableBody").html("");
+
+        if (result.data.length === 0) {
+          var term = $("#searchInp").val().trim();
+          var msg = term
+            ? 'No locations found matching "' + term + '"'
+            : "No location records found.";
+          $("#locationTableBody").append(noRecordsRow(2, msg));
+        }
 
         $.each(result.data, function () {
 
@@ -193,36 +237,30 @@ loadPersonnel();
 // HEADER BUTTONS
 // =================================================================
 
-$("#searchInp").on("keyup", function () {
-
-  // Re-query the server so the search respects any active department/location
-  // filter and stays consistent with the multi-user "always re-fetch" rule.
-  // Only meaningful on the personnel tab.
+// Reloads whichever table is currently on display. Both the shared search box
+// and the refresh button use this so the active tab is always re-queried with
+// the current search term.
+function refreshActiveTab() {
   if ($("#personnelBtn").hasClass("active")) {
     loadPersonnel();
+  } else if ($("#departmentsBtn").hasClass("active")) {
+    loadDepartments();
+  } else {
+    loadLocations();
   }
+}
+
+$("#searchInp").on("keyup", function () {
+
+  // The search box is shared across all three tabs and persists when switching,
+  // so re-query whichever table is currently on display with the search term.
+  refreshActiveTab();
 
 });
 
 $("#refreshBtn").click(function () {
 
-  if ($("#personnelBtn").hasClass("active")) {
-
-    loadPersonnel();
-
-  } else {
-
-    if ($("#departmentsBtn").hasClass("active")) {
-
-      loadDepartments();
-
-    } else {
-
-      loadLocations();
-
-    }
-
-  }
+  refreshActiveTab();
 
 });
 
@@ -257,17 +295,17 @@ $("#addBtn").click(function () {
 
 });
 
-// Search and filter apply to personnel only, so they are enabled on the
-// personnel tab and disabled on the department and location tabs.
-function togglePersonnelTools(enabled) {
-  $("#searchInp").prop("disabled", !enabled);
+// The search box works on every tab, but the department/location filter only
+// applies to personnel, so the filter button is enabled on the personnel tab
+// and disabled on the department and location tabs.
+function toggleFilterButton(enabled) {
   $("#filterBtn").prop("disabled", !enabled);
 }
 
 $("#personnelBtn").click(function () {
 
   // Call function to refresh personnel table
-  togglePersonnelTools(true);
+  toggleFilterButton(true);
   loadPersonnel();
 
 });
@@ -275,7 +313,7 @@ $("#personnelBtn").click(function () {
 $("#departmentsBtn").click(function () {
 
   // Call function to refresh department table
-  togglePersonnelTools(false);
+  toggleFilterButton(false);
   loadDepartments();
 
 });
@@ -283,7 +321,7 @@ $("#departmentsBtn").click(function () {
 $("#locationsBtn").click(function () {
 
   // Call function to refresh location table
-  togglePersonnelTools(false);
+  toggleFilterButton(false);
   loadLocations();
 
 });
@@ -293,6 +331,8 @@ $("#locationsBtn").click(function () {
 // =================================================================
 
 $("#editPersonnelModal").on("show.bs.modal", function (e) {
+
+  $("#editPersonnelMsg").html("");
 
   $.ajax({
     url: path + "getPersonnelByID.php",
@@ -374,7 +414,9 @@ $("#editPersonnelForm").on("submit", function (e) {
         $("#editPersonnelModal").modal("hide");
         loadPersonnel();
       } else {
-        $("#editPersonnelModal .modal-title").html("Error saving data");
+        $("#editPersonnelMsg").html(
+          result.status.code == "422" ? result.status.description : "Error saving data"
+        );
       }
     },
     error: function (jqXHR, textStatus, errorThrown) {
@@ -386,6 +428,7 @@ $("#editPersonnelForm").on("submit", function (e) {
 $("#addPersonnelModal").on("show.bs.modal", function (e) {
 
   $("#addPersonnelForm")[0].reset();
+  $("#addPersonnelMsg").html("");
 
   $.ajax({
     url: path + "getAllDepartments.php",
@@ -435,7 +478,9 @@ $("#addPersonnelForm").on("submit", function (e) {
         $("#addPersonnelModal").modal("hide");
         loadPersonnel();
       } else {
-        $("#addPersonnelModal .modal-title").html("Error saving data");
+        $("#addPersonnelMsg").html(
+          result.status.code == "422" ? result.status.description : "Error saving data"
+        );
       }
     },
     error: function (jqXHR, textStatus, errorThrown) {
@@ -569,7 +614,7 @@ $("#editDepartmentForm").on("submit", function (e) {
         loadDepartments();
       } else {
         $("#editDepartmentMsg").html(
-          result.status.code == "409" ? result.status.description : "Error saving data"
+          (result.status.code == "409" || result.status.code == "422") ? result.status.description : "Error saving data"
         );
       }
     },
@@ -630,7 +675,7 @@ $("#addDepartmentForm").on("submit", function (e) {
         loadDepartments();
       } else {
         $("#addDepartmentMsg").html(
-          result.status.code == "409" ? result.status.description : "Error saving data"
+          (result.status.code == "409" || result.status.code == "422") ? result.status.description : "Error saving data"
         );
       }
     },
@@ -755,7 +800,7 @@ $("#editLocationForm").on("submit", function (e) {
         loadLocations();
       } else {
         $("#editLocationMsg").html(
-          result.status.code == "409" ? result.status.description : "Error saving data"
+          (result.status.code == "409" || result.status.code == "422") ? result.status.description : "Error saving data"
         );
       }
     },
@@ -789,7 +834,7 @@ $("#addLocationForm").on("submit", function (e) {
         loadLocations();
       } else {
         $("#addLocationMsg").html(
-          result.status.code == "409" ? result.status.description : "Error saving data"
+          (result.status.code == "409" || result.status.code == "422") ? result.status.description : "Error saving data"
         );
       }
     },

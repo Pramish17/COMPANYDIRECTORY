@@ -28,6 +28,28 @@ try {
 	exit;
 }
 
+// Validate input format server-side (mirrors the pattern attribute in the form).
+
+$name = trim($_REQUEST['name'] ?? '');
+
+$errors = [];
+if (!preg_match("~^[A-Za-z][A-Za-z '.-]{0,49}$~", $name)) { $errors[] = "name"; }
+if (!filter_var($_REQUEST['id'] ?? '', FILTER_VALIDATE_INT)) { $errors[] = "id"; }
+
+if (!empty($errors)) {
+
+	$output['status']['code'] = "422";
+	$output['status']['name'] = "Invalid input.";
+	$output['status']['description'] = "Please check the " . implode(", ", $errors) . ".";
+	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
+	$output['data'] = [];
+
+	echo json_encode($output);
+
+	exit;
+
+}
+
 // Reject duplicate location names (case-insensitive), ignoring the row being edited.
 
 try {
@@ -48,7 +70,7 @@ try {
 
 }
 
-$check->bind_param("si", $_REQUEST['name'], $_REQUEST['id']);
+$check->bind_param("si", $name, $_REQUEST['id']);
 $check->execute();
 
 if ($check->get_result()->num_rows > 0) {
@@ -82,7 +104,7 @@ try {
 	exit;
 }
 
-$query->bind_param("si", $_REQUEST['name'], $_REQUEST['id']);
+$query->bind_param("si", $name, $_REQUEST['id']);
 $query->execute();
 
 $output['status']['code'] = "200";

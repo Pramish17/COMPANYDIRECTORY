@@ -28,6 +28,38 @@ try {
 	exit;
 }
 
+// Validate input formats server-side (mirrors the pattern attributes in the
+// form) so the API cannot be fed invalid values, even if called directly.
+
+$firstName = trim($_REQUEST['firstName'] ?? '');
+$lastName  = trim($_REQUEST['lastName'] ?? '');
+$jobTitle  = trim($_REQUEST['jobTitle'] ?? '');
+$email     = trim($_REQUEST['email'] ?? '');
+
+$namePattern = "~^[A-Za-z][A-Za-z '.-]{0,49}$~";
+$jobPattern  = "~^[A-Za-z0-9][A-Za-z0-9 '&./-]{0,49}$~";
+
+$errors = [];
+if (!preg_match($namePattern, $firstName))       { $errors[] = "first name"; }
+if (!preg_match($namePattern, $lastName))        { $errors[] = "last name"; }
+if (!preg_match($jobPattern, $jobTitle))         { $errors[] = "job title"; }
+if (!filter_var($email, FILTER_VALIDATE_EMAIL))  { $errors[] = "email address"; }
+if (!filter_var($_REQUEST['departmentID'] ?? '', FILTER_VALIDATE_INT)) { $errors[] = "department"; }
+
+if (!empty($errors)) {
+
+	$output['status']['code'] = "422";
+	$output['status']['name'] = "Invalid input.";
+	$output['status']['description'] = "Please check the " . implode(", ", $errors) . ".";
+	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
+	$output['data'] = [];
+
+	echo json_encode($output);
+
+	exit;
+
+}
+
 try {
 
 	$query = $conn->prepare('INSERT INTO `personnel` (`firstName`, `lastName`, `jobTitle`, `email`, `departmentID`) VALUES (?, ?, ?, ?, ?)');
@@ -46,10 +78,10 @@ try {
 }
 
 $query->bind_param("ssssi",
-	$_REQUEST['firstName'],
-	$_REQUEST['lastName'],
-	$_REQUEST['jobTitle'],
-	$_REQUEST['email'],
+	$firstName,
+	$lastName,
+	$jobTitle,
+	$email,
 	$_REQUEST['departmentID']
 );
 

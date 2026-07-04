@@ -28,6 +28,28 @@ try {
     exit;
 }
 
+// Validate input formats server-side (mirrors the pattern attributes in the form).
+
+$name = trim($_REQUEST['name'] ?? '');
+
+$errors = [];
+if (!preg_match("~^[A-Za-z0-9][A-Za-z0-9 &'.-]{0,49}$~", $name)) { $errors[] = "name"; }
+if (!filter_var($_REQUEST['locationID'] ?? '', FILTER_VALIDATE_INT)) { $errors[] = "location"; }
+
+if (!empty($errors)) {
+
+    $output['status']['code'] = "422";
+    $output['status']['name'] = "Invalid input.";
+    $output['status']['description'] = "Please check the " . implode(", ", $errors) . ".";
+    $output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
+    $output['data'] = [];
+
+    echo json_encode($output);
+
+    exit;
+
+}
+
 // Reject duplicate department names (case-insensitive) before inserting.
 
 try {
@@ -48,7 +70,7 @@ try {
 
 }
 
-$check->bind_param("s", $_REQUEST['name']);
+$check->bind_param("s", $name);
 $check->execute();
 
 if ($check->get_result()->num_rows > 0) {
@@ -83,7 +105,7 @@ try {
 
 }
 
-$query->bind_param("si", $_REQUEST['name'], $_REQUEST['locationID']);
+$query->bind_param("si", $name, $_REQUEST['locationID']);
 $query->execute();
 
 $output['status']['code'] = "200";
