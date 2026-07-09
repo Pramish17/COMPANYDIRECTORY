@@ -36,7 +36,7 @@ if (!preg_match("~^[A-Za-z][A-Za-z '.-]{0,49}$~", $name)) {
 
 	$output['status']['code'] = "422";
 	$output['status']['name'] = "Invalid input.";
-	$output['status']['description'] = "Please check the name.";
+	$output['status']['description'] = "Special characters are not allowed. Please check the name.";
 	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
 	$output['data'] = [];
 

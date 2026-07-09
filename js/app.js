@@ -395,6 +395,10 @@ $("#editPersonnelForm").on("submit", function (e) {
 
   e.preventDefault();
 
+  if (!formIsValid(this)) {
+    return;
+  }
+
   // AJAX call to save form data
 
   $.ajax({
@@ -461,6 +465,10 @@ $("#addPersonnelModal").on("show.bs.modal", function (e) {
 $("#addPersonnelForm").on("submit", function (e) {
 
   e.preventDefault();
+
+  if (!formIsValid(this)) {
+    return;
+  }
 
   $.ajax({
     url: path + "insertPersonnel.php",
@@ -599,6 +607,10 @@ $("#editDepartmentForm").on("submit", function (e) {
 
   e.preventDefault();
 
+  if (!formIsValid(this)) {
+    return;
+  }
+
   $.ajax({
     url: path + "updateDepartment.php",
     type: "POST",
@@ -660,6 +672,10 @@ $("#addDepartmentModal").on("show.bs.modal", function (e) {
 $("#addDepartmentForm").on("submit", function (e) {
 
   e.preventDefault();
+
+  if (!formIsValid(this)) {
+    return;
+  }
 
   $.ajax({
     url: path + "insertDepartment.php",
@@ -786,6 +802,10 @@ $("#editLocationForm").on("submit", function (e) {
 
   e.preventDefault();
 
+  if (!formIsValid(this)) {
+    return;
+  }
+
   $.ajax({
     url: path + "updateLocation.php",
     type: "POST",
@@ -820,6 +840,10 @@ $("#addLocationModal").on("show.bs.modal", function (e) {
 $("#addLocationForm").on("submit", function (e) {
 
   e.preventDefault();
+
+  if (!formIsValid(this)) {
+    return;
+  }
 
   $.ajax({
     url: path + "insertLocation.php",
@@ -916,7 +940,12 @@ $("#deleteLocationForm").on("submit", function (e) {
 
 $("#filterPersonnelModal").on("show.bs.modal", function (e) {
 
-  // Populate department dropdown
+  // Filter settings are NOT retained. Every time the modal opens we clear any
+  // active filter and rebuild both selects at their default "All" option, so
+  // the user never sees a previous selection.
+  personnelFilter = { departmentID: "", locationID: "" };
+
+  // Populate department dropdown (rebuilt fresh from the database)
   $.ajax({
     url: path + "getAllDepartments.php",
     type: "POST",
@@ -936,15 +965,13 @@ $("#filterPersonnelModal").on("show.bs.modal", function (e) {
           );
         });
 
-        $("#filterDepartment").val(personnelFilter.departmentID);
-
-        // Either/or: a chosen location disables the department select
-        $("#filterDepartment").prop("disabled", personnelFilter.locationID !== "");
+        // Default to "All" and enabled — no previous selection retained.
+        $("#filterDepartment").val("").prop("disabled", false);
       }
     }
   });
 
-  // Populate location dropdown
+  // Populate location dropdown (rebuilt fresh from the database)
   $.ajax({
     url: path + "getAllLocations.php",
     type: "POST",
@@ -964,13 +991,14 @@ $("#filterPersonnelModal").on("show.bs.modal", function (e) {
           );
         });
 
-        $("#filterLocation").val(personnelFilter.locationID);
-
-        // Either/or: a chosen department disables the location select
-        $("#filterLocation").prop("disabled", personnelFilter.departmentID !== "");
+        // Default to "All" and enabled — no previous selection retained.
+        $("#filterLocation").val("").prop("disabled", false);
       }
     }
   });
+
+  // Reflect the cleared filter in the personnel table.
+  loadPersonnel();
 });
 
 // The filter applies dynamically as the user changes a select (no APPLY button).
@@ -997,4 +1025,47 @@ $("#filterLocation").on("change", function () {
   $("#filterDepartment").val("").prop("disabled", locationID !== "");
 
   loadPersonnel();
+});
+
+// =================================================================
+// FORM VALIDATION UI
+// =================================================================
+// Replace the browser's native validation pop-up with Bootstrap's inline
+// feedback (red border + red helper text under each field), the style used by
+// most modern web forms. The pattern / required / maxlength rules already on
+// the inputs still drive validity; we just render the result inline. The
+// server-side checks remain the final backstop.
+
+$("form").each(function () {
+
+  var form = this;
+  var $fields = $(form).find("input[pattern], input[required]");
+
+  // Only forms that actually have constrained inputs (skips delete/filter).
+  if ($fields.length === 0) {
+    return;
+  }
+
+  // Turn off the native browser bubble so our inline messages show instead.
+  form.setAttribute("novalidate", "novalidate");
+
+  // Add one inline message per field, reusing the field's own title text.
+  $fields.each(function () {
+    if ($(this).siblings(".invalid-feedback").length === 0) {
+      var message = $(this).attr("title") || "Please enter a valid value.";
+      $("<div>", { "class": "invalid-feedback", text: message }).appendTo($(this).parent());
+    }
+  });
+});
+
+// Runs at the top of each form's submit handler: shows inline validation
+// feedback and returns false (stopping the save) when the form is invalid.
+function formIsValid(form) {
+  $(form).addClass("was-validated");
+  return form.checkValidity();
+}
+
+// Clear validation styling each time a modal opens so a fresh form is clean.
+$(".modal").on("show.bs.modal", function () {
+  $(this).find("form").removeClass("was-validated");
 });

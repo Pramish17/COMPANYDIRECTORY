@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link href="libs/css/bootstrap.min.css" rel="stylesheet">
   <link href="libs/css/fontawesome.min.css" rel="stylesheet">
-  <link href="css/style.css?v=1.0" rel="stylesheet">
+  <link href="css/style.css?v=1.2" rel="stylesheet">
 </head>
 
 <body>
@@ -131,17 +131,17 @@
           <input type="hidden" id="editPersonnelEmployeeID">
 
           <div class="form-floating mb-3">
-            <input type="text" class="form-control" id="editPersonnelFirstName" placeholder="First name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Letters, spaces, apostrophes, hyphens and periods only">
+            <input type="text" class="form-control" id="editPersonnelFirstName" placeholder="First name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Special characters are not allowed. Use letters, spaces, apostrophes, hyphens and periods only.">
             <label for="editPersonnelFirstName">First name</label>
           </div>
 
           <div class="form-floating mb-3">
-            <input type="text" class="form-control" id="editPersonnelLastName" placeholder="Last name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Letters, spaces, apostrophes, hyphens and periods only">
+            <input type="text" class="form-control" id="editPersonnelLastName" placeholder="Last name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Special characters are not allowed. Use letters, spaces, apostrophes, hyphens and periods only.">
             <label for="editPersonnelLastName">Last name</label>
           </div>
 
           <div class="form-floating mb-3">
-            <input type="text" class="form-control" id="editPersonnelJobTitle" placeholder="Job title" required maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9 '&amp;./-]*" title="Letters, numbers, spaces and &amp; ' . / - only">
+            <input type="text" class="form-control" id="editPersonnelJobTitle" placeholder="Job title" required maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9 '&amp;./-]*" title="Special characters are not allowed. Use letters, numbers, spaces and &amp; ' . / - only.">
             <label for="editPersonnelJobTitle">Job Title</label>
           </div>
 
@@ -190,17 +190,17 @@
         <form id="addPersonnelForm">
 
           <div class="form-floating mb-3">
-            <input type="text" class="form-control" id="addPersonnelFirstName" placeholder="First name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Letters, spaces, apostrophes, hyphens and periods only">
+            <input type="text" class="form-control" id="addPersonnelFirstName" placeholder="First name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Special characters are not allowed. Use letters, spaces, apostrophes, hyphens and periods only.">
             <label for="addPersonnelFirstName">First name</label>
           </div>
 
           <div class="form-floating mb-3">
-            <input type="text" class="form-control" id="addPersonnelLastName" placeholder="Last name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Letters, spaces, apostrophes, hyphens and periods only">
+            <input type="text" class="form-control" id="addPersonnelLastName" placeholder="Last name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Special characters are not allowed. Use letters, spaces, apostrophes, hyphens and periods only.">
             <label for="addPersonnelLastName">Last name</label>
           </div>
 
           <div class="form-floating mb-3">
-            <input type="text" class="form-control" id="addPersonnelJobTitle" placeholder="Job title" required maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9 '&amp;./-]*" title="Letters, numbers, spaces and &amp; ' . / - only">
+            <input type="text" class="form-control" id="addPersonnelJobTitle" placeholder="Job title" required maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9 '&amp;./-]*" title="Special characters are not allowed. Use letters, numbers, spaces and &amp; ' . / - only.">
             <label for="addPersonnelJobTitle">Job Title</label>
           </div>
 
@@ -283,7 +283,7 @@
           <input type="hidden" id="editDepartmentID">
 
           <div class="form-floating mb-3">
-            <input type="text" class="form-control" id="editDepartmentName" placeholder="Name" required maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9 &amp;'.-]*" title="Letters, numbers, spaces and &amp; ' . - only">
+            <input type="text" class="form-control" id="editDepartmentName" placeholder="Name" required maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9 &amp;'.-]*" title="Special characters are not allowed. Use letters, numbers, spaces and &amp; ' . - only.">
             <label for="editDepartmentName">Name</label>
           </div>
 
@@ -327,7 +327,7 @@
         <form id="addDepartmentForm">
 
           <div class="form-floating mb-3">
-            <input type="text" class="form-control" id="addDepartmentName" placeholder="Name" required maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9 &amp;'.-]*" title="Letters, numbers, spaces and &amp; ' . - only">
+            <input type="text" class="form-control" id="addDepartmentName" placeholder="Name" required maxlength="50" pattern="[A-Za-z0-9][A-Za-z0-9 &amp;'.-]*" title="Special characters are not allowed. Use letters, numbers, spaces and &amp; ' . - only.">
             <label for="addDepartmentName">Name</label>
           </div>
 
@@ -405,7 +405,7 @@
           <input type="hidden" id="editLocationID">
 
           <div class="form-floating">
-            <input type="text" class="form-control" id="editLocationName" placeholder="Name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Letters, spaces, apostrophes, hyphens and periods only">
+            <input type="text" class="form-control" id="editLocationName" placeholder="Name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Special characters are not allowed. Use letters, spaces, apostrophes, hyphens and periods only.">
             <label for="editLocationName">Name</label>
           </div>
 
@@ -443,7 +443,7 @@
         <form id="addLocationForm">
 
           <div class="form-floating">
-            <input type="text" class="form-control" id="addLocationName" placeholder="Name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Letters, spaces, apostrophes, hyphens and periods only">
+            <input type="text" class="form-control" id="addLocationName" placeholder="Name" required maxlength="50" pattern="[A-Za-z][A-Za-z '.-]*" title="Special characters are not allowed. Use letters, spaces, apostrophes, hyphens and periods only.">
             <label for="addLocationName">Name</label>
           </div>
 
@@ -528,6 +528,10 @@
 
       </div>
 
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary btn-sm myBtn" data-bs-dismiss="modal">CLOSE</button>
+      </div>
+
     </div>
 
   </div>
@@ -536,7 +540,7 @@
 
 <script src="libs/js/jquery-3.7.1.min.js"></script>
 <script src="libs/js/bootstrap.bundle.min.js"></script>
-<script src="js/app.js?v=1.0"></script>
+<script src="js/app.js?v=1.2"></script>
 
 </body>
 

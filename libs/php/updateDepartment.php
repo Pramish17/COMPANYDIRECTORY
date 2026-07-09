@@ -41,7 +41,7 @@ if (!empty($errors)) {
 
 	$output['status']['code'] = "422";
 	$output['status']['name'] = "Invalid input.";
-	$output['status']['description'] = "Please check the " . implode(", ", $errors) . ".";
+	$output['status']['description'] = "Special characters are not allowed. Please check the " . implode(", ", $errors) . ".";
 	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
 	$output['data'] = [];
 
