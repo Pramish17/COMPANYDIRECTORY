@@ -77,7 +77,7 @@ if ($check->get_result()->num_rows > 0) {
 
 	$output['status']['code'] = "409";
 	$output['status']['name'] = "Duplicate record.";
-	$output['status']['description'] = "A location with that name already exists.";
+	$output['status']['description'] = "A location named \"$name\" already exists.";
 	$output['status']['returnedIn'] = (microtime(true) - $executionStartTime) / 1000 . " ms";
 	$output['data'] = [];
 

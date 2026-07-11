@@ -22,6 +22,14 @@ function noRecordsRow(colspan, message) {
   );
 }
 
+// One consistent "no results" message for every tab. The search box is global,
+// so the wording is identical whether the user is on Personnel, Departments or
+// Locations.
+function noResultsMessage() {
+  var term = $("#searchInp").val().trim();
+  return term ? 'No record found matching "' + term + '"' : "No records found.";
+}
+
 function loadPersonnel() {
 
   $.ajax({
@@ -40,11 +48,7 @@ function loadPersonnel() {
         $("#personnelTableBody").html("");
 
         if (result.data.length === 0) {
-          var term = $("#searchInp").val().trim();
-          var msg = term
-            ? 'No personnel found matching "' + term + '"'
-            : "No personnel records found.";
-          $("#personnelTableBody").append(noRecordsRow(5, msg));
+          $("#personnelTableBody").append(noRecordsRow(5, noResultsMessage()));
         }
 
         $.each(result.data, function () {
@@ -119,11 +123,7 @@ function loadDepartments() {
         $("#departmentTableBody").html("");
 
         if (result.data.length === 0) {
-          var term = $("#searchInp").val().trim();
-          var msg = term
-            ? 'No departments found matching "' + term + '"'
-            : "No department records found.";
-          $("#departmentTableBody").append(noRecordsRow(3, msg));
+          $("#departmentTableBody").append(noRecordsRow(3, noResultsMessage()));
         }
 
         $.each(result.data, function () {
@@ -185,11 +185,7 @@ function loadLocations() {
         $("#locationTableBody").html("");
 
         if (result.data.length === 0) {
-          var term = $("#searchInp").val().trim();
-          var msg = term
-            ? 'No locations found matching "' + term + '"'
-            : "No location records found.";
-          $("#locationTableBody").append(noRecordsRow(2, msg));
+          $("#locationTableBody").append(noRecordsRow(2, noResultsMessage()));
         }
 
         $.each(result.data, function () {
@@ -624,9 +620,11 @@ $("#editDepartmentForm").on("submit", function (e) {
       if (result.status.code == 200) {
         $("#editDepartmentModal").modal("hide");
         loadDepartments();
+      } else if (result.status.code == "409") {
+        alertAfterHide("#editDepartmentModal", "Record Already Exists", result.status.description);
       } else {
         $("#editDepartmentMsg").html(
-          (result.status.code == "409" || result.status.code == "422") ? result.status.description : "Error saving data"
+          result.status.code == "422" ? result.status.description : "Error saving data"
         );
       }
     },
@@ -689,9 +687,11 @@ $("#addDepartmentForm").on("submit", function (e) {
       if (result.status.code == 200) {
         $("#addDepartmentModal").modal("hide");
         loadDepartments();
+      } else if (result.status.code == "409") {
+        alertAfterHide("#addDepartmentModal", "Record Already Exists", result.status.description);
       } else {
         $("#addDepartmentMsg").html(
-          (result.status.code == "409" || result.status.code == "422") ? result.status.description : "Error saving data"
+          result.status.code == "422" ? result.status.description : "Error saving data"
         );
       }
     },
@@ -818,9 +818,11 @@ $("#editLocationForm").on("submit", function (e) {
       if (result.status.code == 200) {
         $("#editLocationModal").modal("hide");
         loadLocations();
+      } else if (result.status.code == "409") {
+        alertAfterHide("#editLocationModal", "Record Already Exists", result.status.description);
       } else {
         $("#editLocationMsg").html(
-          (result.status.code == "409" || result.status.code == "422") ? result.status.description : "Error saving data"
+          result.status.code == "422" ? result.status.description : "Error saving data"
         );
       }
     },
@@ -856,9 +858,11 @@ $("#addLocationForm").on("submit", function (e) {
       if (result.status.code == 200) {
         $("#addLocationModal").modal("hide");
         loadLocations();
+      } else if (result.status.code == "409") {
+        alertAfterHide("#addLocationModal", "Record Already Exists", result.status.description);
       } else {
         $("#addLocationMsg").html(
-          (result.status.code == "409" || result.status.code == "422") ? result.status.description : "Error saving data"
+          result.status.code == "422" ? result.status.description : "Error saving data"
         );
       }
     },
@@ -1058,14 +1062,45 @@ $("form").each(function () {
   });
 });
 
-// Runs at the top of each form's submit handler: shows inline validation
-// feedback and returns false (stopping the save) when the form is invalid.
+// Runs at the top of each form's submit handler. Marks only the invalid fields
+// with Bootstrap's red "is-invalid" styling (valid fields get no green tick, so
+// the UI never contradicts an error) and returns false to stop the save.
 function formIsValid(form) {
-  $(form).addClass("was-validated");
-  return form.checkValidity();
+  var valid = true;
+  $(form).find("input[pattern], input[required]").each(function () {
+    if (this.checkValidity()) {
+      $(this).removeClass("is-invalid");
+    } else {
+      $(this).addClass("is-invalid");
+      valid = false;
+    }
+  });
+  return valid;
+}
+
+// Clears the red styling from a field as soon as its value becomes valid.
+$("form").on("input", "input.is-invalid", function () {
+  if (this.checkValidity()) {
+    $(this).removeClass("is-invalid");
+  }
+});
+
+// Shows the shared alert modal (used for duplicate-record and similar notices).
+function showAlert(title, message) {
+  $("#alertModalTitle").text(title);
+  $("#alertModalBody").text(message);
+  $("#alertModal").modal("show");
+}
+
+// Closes the given modal, then shows the alert modal once it has fully hidden
+// (so the old modal is never left open behind the message).
+function alertAfterHide(sourceModal, title, message) {
+  $(sourceModal).one("hidden.bs.modal", function () {
+    showAlert(title, message);
+  }).modal("hide");
 }
 
 // Clear validation styling each time a modal opens so a fresh form is clean.
 $(".modal").on("show.bs.modal", function () {
-  $(this).find("form").removeClass("was-validated");
+  $(this).find(".is-invalid").removeClass("is-invalid");
 });
